@@ -1,0 +1,2 @@
+# Tested version. ASCII only: old pip on Japanese Windows reads this file as CP932.
+esphome==2026.12.2

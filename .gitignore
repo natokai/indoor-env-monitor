@@ -1,0 +1,39 @@
+# 秘密情報と、自分の端末の設定
+# 控え（.env.bak、secrets.yaml.bak など）も含める。見本だけを入れる
+.env
+.env.*
+!.env.example
+/firmware/secrets.yaml*
+/firmware/my-device.yaml*
+# DB とバックアップ（体調などの個人の記録を含む）
+/backend/data/
+/backup/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# ESPHome（ビルドしたファームウェアには Wi-Fi のパスワードと鍵が入る）
+/firmware/.esphome/
+/firmware/.venv/
+
+# Python
+/backend/.venv/
+/backend/logs/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node.js
+/frontend/node_modules/
+/frontend/dist/
+# 配布用のファームウェア（scripts/build-firmware.ps1 が置く。リポジトリには入れない）
+/frontend/public/firmware/
+
+# 配布用のフォルダと zip（scripts/build_release.py が作る）
+/release/
+
+# 起動記録とビルド記録
+/.release/

@@ -1,0 +1,196 @@
+# 室内環境モニター 端末ファームウェアの共通部分（DSN-0036）
+#
+# 1分ごとの測定値を端末のフラッシュにため（DSN-0040。components/record_log）、
+# PC のバックエンドが、一定間隔で API から読み出す（DSN-0013）。
+#
+# Wi-Fi と API の鍵の渡し方だけが違う、次の2つから読み込む（DSN-0036）。直接は書き込まない。
+# - co2-monitor-app.yaml：アプリの画面から書き込む、配布用。Wi-Fi と鍵は、書き込んだあとに設定する
+# - co2-monitor.yaml：自分でビルドする人用。Wi-Fi と鍵を secrets.yaml に書いて、中に入れる
+
+substitutions:
+  device_name: co2-monitor
+  # 設置場所の標高[m]（DSN-0038 / TST-0099）。階の高さの分（数m）は CO2 の補正にほとんど影響しない
+  altitude_m: "0"
+  # センサーの温度オフセット[℃]（DSN-0037）。センサーの初期値のまま使う。測定値は、画面の設定で
+  # 合わせる（FR-0063）。ここを変えると、それまでの記録と値がずれる
+  temperature_offset_c: "4"
+  # OLED を使うか（DSN-0039）。"false"：常に消灯（パネルの電源も切る。値は PC の画面で見る）、
+  # "true"：現在値を表示する。切り替えたら OTA で書き込む
+  oled_enabled: "false"
+  # これを超えたら OLED に「換気」と出す（DSN-0039 / FR-0018）
+  co2_alert_ppm: "1000"
+  # 夜間消灯の時間帯（DSN-0039：23:00〜7:00）
+  display_off_from_hour: "23"
+  display_off_until_hour: "7"
+
+esphome:
+  name: ${device_name}
+
+esp32:
+  board: esp32dev
+  # 記録領域 datalog を暗号化の対象にするため、パーティション表を自前で持つ（DSN-0040 / DSN-0046）
+  partitions: partitions.csv
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      # フラッシュ暗号化を使うとブートローダーが大きくなる（約33KB）。あとから使えるように、
+      # ログを警告以上に絞り、パーティション表を 0xA000 に移して、ブートローダーの枠を 36KB にする
+      # （partitions.csv）
+      CONFIG_BOOTLOADER_LOG_LEVEL_WARN: y
+      CONFIG_PARTITION_TABLE_OFFSET: "0xA000"
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+# 自宅の Wi-Fi（2.4GHz）。アクセスポイント機能・captive portal は使わない（DSN-0125）
+wifi:
+  min_auth_mode: WPA2
+  # Wi-Fi が切れても再起動しない（測定・記録・表示は続ける。つながり次第戻る）
+  reboot_timeout: 0s
+
+# PC（バックエンド）からの接続口。鍵で暗号化し、鍵のない接続は受け付けない（DSN-0012 / DSN-0011）
+api:
+  # PC は取り込みのときだけつなぐので、つながっていなくても再起動しない
+  reboot_timeout: 0s
+  actions:
+    # 記録の読み出し（DSN-0013）。from_id 以降を最大 max_count 件返す
+    - action: read_records
+      variables:
+        from_id: int
+        max_count: int
+      then:
+        - api.respond:
+            success: !lambda "return !id(records).is_failed();"
+            error_message: "record log unavailable"
+            data: !lambda "id(records).fill_response(root, from_id, max_count);"
+
+# 記録の日時（DSN-0045）と OLED の夜間消灯（DSN-0039）に使う
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Asia/Tokyo
+    servers:
+      - ntp.nict.jp
+
+# ログは USB に出る。Wi-Fi 経由では esphome logs my-device.yaml で見る（API の鍵が要る）
+logger:
+
+# 起動した理由（Reset Reason）を esphome logs に出す（端末が勝手に再起動したときに原因を調べるため）。
+# ソフトからの再起動では、頼んだ部品の名前を NVS に書く
+debug:
+
+# 測定値の記録（DSN-0040 / DSN-0045）
+record_log:
+  id: records
+  time_id: sntp_time
+  co2: co2_sensor
+  temperature: temperature_sensor
+  humidity: humidity_sensor
+
+# I2C は2系統（DSN-0035 配線表）。scan: true で起動時に見つかったアドレスをログに出す（TST-0095）
+i2c:
+  - id: i2c_sensor # 系統A：SCD41（CO2L）
+    sda: GPIO21
+    scl: GPIO22
+    scan: true
+  - id: i2c_display # 系統B：OLED
+    sda: GPIO19
+    scl: GPIO18
+    scan: true
+
+# 測定値は API には出さない（PC は記録をまとめて読み出す。DSN-0125）
+sensor:
+  - platform: scd4x
+    i2c_id: i2c_sensor
+    measurement_mode: periodic # 5秒ごとに測定（DSN-0037）
+    update_interval: 60s # 記録と OLED 更新の間隔
+    automatic_self_calibration: true # ASC
+    temperature_offset: ${temperature_offset_c}
+    altitude_compensation: ${altitude_m}m
+    co2:
+      name: "CO2"
+      id: co2_sensor
+      internal: true
+      accuracy_decimals: 0
+      filters:
+        - round: 0
+      on_value:
+        - component.update: oled
+    temperature:
+      name: "Temperature"
+      id: temperature_sensor
+      internal: true
+      accuracy_decimals: 1
+      filters:
+        - round: 1
+    humidity:
+      name: "Humidity"
+      id: humidity_sensor
+      internal: true
+      accuracy_decimals: 1
+      filters:
+        - round: 1
+
+font:
+  # CO2 の大きい数字
+  - file: "gfonts://Noto Sans JP@700"
+    id: font_large
+    size: 32
+    glyphs: "-0123456789"
+  # 単位・温湿度・「換気」
+  - file: "gfonts://Noto Sans JP@400"
+    id: font_small
+    size: 14
+    glyphs: " %-.0123456789Cmp°換気"
+
+display:
+  - platform: ssd1306_i2c
+    id: oled
+    i2c_id: i2c_display
+    model: "SSD1306 128x64" # SSD1315 でも使える（TST-0094）
+    address: 0x3C # 起動ログの I2C スキャン結果で確認する（TST-0095）
+    contrast: 25% # 焼き付き対策で明るさを下げる（DSN-0039）
+    update_interval: 60s
+    lambda: |-
+      // OLED を使わない設定（DSN-0039）：何も描かず、パネルの電源も切る
+      if (!${oled_enabled}) {
+        if (id(oled).is_on()) {
+          id(oled).turn_off();
+        }
+        return;
+      }
+
+      // 夜間は何も描かない（全画素消灯）。時刻が分からない間（SNTP が届かない間）は表示を続ける
+      const auto now = id(sntp_time).now();
+      if (now.is_valid() &&
+          (now.hour >= ${display_off_from_hour} || now.hour < ${display_off_until_hour})) {
+        return;
+      }
+
+      // 1行目：CO2（大きい数字＋ppm）。基準超過で「換気」
+      const float co2 = id(co2_sensor).state;
+      if (std::isnan(co2)) {
+        it.print(0, 0, id(font_large), TextAlign::TOP_LEFT, "----");
+      } else {
+        it.printf(0, 0, id(font_large), TextAlign::TOP_LEFT, "%.0f", co2);
+        if (co2 > ${co2_alert_ppm}) {
+          it.print(127, 0, id(font_small), TextAlign::TOP_RIGHT, "換気");
+        }
+      }
+      it.print(127, 38, id(font_small), TextAlign::BOTTOM_RIGHT, "ppm");
+
+      // 2行目：温度と湿度
+      const float temperature = id(temperature_sensor).state;
+      const float humidity = id(humidity_sensor).state;
+      if (std::isnan(temperature)) {
+        it.print(0, 63, id(font_small), TextAlign::BOTTOM_LEFT, "--.-°C");
+      } else {
+        it.printf(0, 63, id(font_small), TextAlign::BOTTOM_LEFT, "%.1f°C", temperature);
+      }
+      if (std::isnan(humidity)) {
+        it.print(127, 63, id(font_small), TextAlign::BOTTOM_RIGHT, "--.-%");
+      } else {
+        it.printf(127, 63, id(font_small), TextAlign::BOTTOM_RIGHT, "%.1f%%", humidity);
+      }

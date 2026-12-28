@@ -1,0 +1,36 @@
+# 室内環境モニター 端末ファームウェア：アプリの画面から書き込む、配布用（DSN-0126 / DSN-0036）
+#
+# 秘密の値を入れずにビルドし、だれの端末にも同じものを書き込む。
+# Wi-Fi は USB 経由で、API の鍵は Wi-Fi 経由で、アプリの「端末の準備」が設定する。
+# どちらも端末の NVS に残る。NVS は暗号化されないので、フラッシュ暗号化とは一緒に使わない。
+#
+# ビルドは scripts/build-firmware.ps1 で行う。
+
+packages:
+  base: !include co2-monitor-base.yaml
+
+esphome:
+  # 自分でビルドしたもの（co2-monitor.yaml）と、ビルドのフォルダを分ける
+  build_path: build/co2-monitor-app
+  # Improv の部品を、PlatformIO の配布元ではなく、公式のリポジトリから取る（配布元につながらないことがあるため）。
+  # 版は、ESPHome が求めるもの（esphome/components/improv_base/__init__.py）と同じにする
+  libraries:
+    - improv/Improv=https://github.com/improv-wifi/sdk-cpp.git#v1.2.7
+  # 画面が、USB でつないだ端末に、このファームウェアが入っているかを確かめる（DSN-0050）
+  project:
+    name: natokai.co2-monitor
+    version: "1.0.0"
+
+# Wi-Fi の名前とパスワードを、USB から受け取る（Improv）
+improv_serial:
+
+api:
+  # 鍵を書かないと、最初につないだ PC が鍵を設定する。設定したあとは、その鍵がないとつながらない
+  encryption: {}
+
+# 鍵を設定できるのは、電源を入れてから15分だけ（USB を抜き差しすると、また15分）
+provisioning:
+  timeout: 15min
+
+# OTA は入れない。鍵を設定するまでの間に、別のファームウェアを書き込まれないようにするため。
+# 更新は、アプリの画面から USB で行う

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%235e5ce6'/%3E%3Cpath d='M5 15c2.3 0 2.3-3 4.7-3s2.3 3 4.6 3 2.3-3 4.7-3M5 9c2.3 0 2.3-3 4.7-3s2.3 3 4.6 3 2.3-3 4.7-3' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>室内環境モニター</title>
+    <script>
+      // 選んだ外観（src/hooks/useTheme.ts）を、描き始める前に当てる
+      try {
+        const theme = localStorage.getItem('co2-monitor.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {
+        // 保存が使えなければ OS の設定に合わせる
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

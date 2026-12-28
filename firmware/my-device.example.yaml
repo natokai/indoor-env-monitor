@@ -1,0 +1,11 @@
+# 自分の端末の設定。my-device.yaml という名前でコピーし、値を書き換える（git の対象外）。
+# ここに書いた値は、co2-monitor.yaml の同じ名前の値より優先される。
+
+packages:
+  device: !include co2-monitor.yaml
+
+substitutions:
+  # 設置場所の標高[m]。国土地理院の地図（https://maps.gsi.go.jp/）などで調べる
+  altitude_m: "0"
+  # OLED に現在値を出すなら "true"
+  oled_enabled: "false"

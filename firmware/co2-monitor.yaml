@@ -1,0 +1,25 @@
+# 室内環境モニター 端末ファームウェア：自分でビルドする人用（DSN-0036）
+#
+# 自宅の Wi-Fi につなぎ、ESPHome の暗号化 API と OTA だけを開ける（NFR-0013 / DSN-0126）。
+#
+# このファイルは直接書き込まず、my-device.yaml から読み込む。
+# - 自分の端末の値（標高など）は my-device.yaml に、Wi-Fi のパスワードと API の鍵は secrets.yaml に書く
+#   （どちらも git の対象外）
+# - 既定ではフラッシュを暗号化しない。暗号化は元に戻せないので、使う人だけが
+#   flash-encryption-*.yaml を足す
+
+packages:
+  base: !include co2-monitor-base.yaml
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+# Wi-Fi 経由の書き込み。API と同じ鍵で暗号化する（DSN-0126）
+ota:
+  - platform: esphome
+    encryption: {}

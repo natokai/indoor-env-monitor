@@ -1,0 +1,16 @@
+# フラッシュ暗号化：開発モード（DSN-0128）。my-device.yaml から読み込む。
+#
+# 【注意】書き込んだあとの最初の起動で eFuse に鍵が書かれ、暗号化していない端末には戻せない。
+# 以後、USB からの普通の書き込みはできない（暗号化して書く方法だけが残る）。
+# 手順を誤ると、端末を使えなくなることがある。
+
+esp32:
+  framework:
+    sdkconfig_options:
+      CONFIG_SECURE_FLASH_ENC_ENABLED: y
+      CONFIG_SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT: y
+      # USB から暗号化して書く方法を、復旧のために残す（ESP-IDF の既定では永久に止まる）
+      CONFIG_SECURE_FLASH_UART_BOOTLOADER_ALLOW_ENC: y
+      # NVS は暗号化しない（秘密を入れない。DSN-0129）。フラッシュ暗号化を有効にすると ESP-IDF が既定で
+      # NVS の暗号化もオンにするが、その鍵の置き場所（nvs_keys パーティション）がないと NVS が使えなくなる
+      CONFIG_NVS_ENCRYPTION: n

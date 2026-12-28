@@ -1,0 +1,15 @@
+# 端末のフラッシュ（4MB）の割り当て（DSN-0046 / DSN-0128）
+# フラッシュ暗号化でブートローダーが 28KB を超えるため、この表は 0xA000 に置く
+# （co2-monitor-base.yaml の CONFIG_PARTITION_TABLE_OFFSET。ブートローダーは 0x1000〜0xA000 の 36KB）
+# - nvs：ESPHome の設定・Wi-Fi の較正値の保存先。暗号化されない
+#   co2-monitor.yaml：Wi-Fi のパスワードと API の鍵は、nvs ではなくアプリの中に置く
+#   co2-monitor-app.yaml：Wi-Fi のパスワードと API の鍵を nvs に置く。フラッシュ暗号化と一緒に使わない
+# - app0 / app1：アプリ（OTA で交互に使う）。フラッシュ暗号化を使うと、指定しなくても暗号化される
+# - datalog：測定値の記録（components/record_log）。encrypted を付けて暗号化の対象にする
+#   名前と種類（0x40）は record_log.h の PARTITION_LABEL / PARTITION_SUBTYPE と同じにする
+# Name,  Type, SubType, Offset,   Size,     Flags
+nvs,     data, nvs,     0xB000,   0x5000,
+app0,    app,  ota_0,   0x10000,  0xF0000,
+app1,    app,  ota_1,   0x100000, 0xF0000,
+otadata, data, ota,     0x1F0000, 0x2000,
+datalog, data, 0x40,    0x1F2000, 0x20E000, encrypted

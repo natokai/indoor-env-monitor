@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">
+  <rect width="900" height="1200" fill="#f8fafc"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">室内環境モニター 配線図</text>
+  <text x="450" y="64" text-anchor="middle" font-size="14" fill="#64748b">必ずUSBを抜いた状態でつなぎます。ピンヘッダ付きの部品なら、はんだ付けは要りません</text>
+
+  <!-- ===== ESP32 board ===== -->
+  <rect x="330" y="88" width="180" height="40" rx="4" fill="#94a3b8"/>
+  <text x="420" y="113" text-anchor="middle" font-size="14" fill="#ffffff">アンテナ側（上）</text>
+  <rect x="330" y="128" width="180" height="600" rx="8" fill="#1e293b"/>
+  <text x="420" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#e2e8f0">ESP32</text>
+  <text x="420" y="460" text-anchor="middle" font-size="14" fill="#94a3b8">DevKitC-32E</text>
+  <rect x="395" y="728" width="50" height="26" rx="4" fill="#64748b"/>
+  <text x="420" y="772" text-anchor="middle" font-size="14" fill="#475569">USB（下）</text>
+
+  <!-- left pins -->
+  <g font-size="14" fill="#cbd5e1">
+    <text x="358" y="164">3V3</text><text x="358" y="194">EN</text><text x="358" y="224">VP</text><text x="358" y="254">VN</text>
+    <text x="358" y="284">34</text><text x="358" y="314">35</text><text x="358" y="344">32</text><text x="358" y="374">33</text>
+    <text x="358" y="404">25</text><text x="358" y="434">26</text><text x="358" y="464">27</text><text x="358" y="494">14</text>
+    <text x="358" y="524">12</text><text x="358" y="554">GND</text><text x="358" y="584">13</text><text x="358" y="614">D2</text>
+    <text x="358" y="644">D3</text><text x="358" y="674">CMD</text><text x="358" y="704">5V</text>
+  </g>
+  <!-- right pins -->
+  <g font-size="14" fill="#cbd5e1" text-anchor="end">
+    <text x="482" y="164">GND</text><text x="482" y="194">23</text><text x="482" y="224">22</text><text x="482" y="254">TX</text>
+    <text x="482" y="284">RX</text><text x="482" y="314">21</text><text x="482" y="344">GND</text><text x="482" y="374">19</text>
+    <text x="482" y="404">18</text><text x="482" y="434">5</text><text x="482" y="464">17</text><text x="482" y="494">16</text>
+    <text x="482" y="524">4</text><text x="482" y="554">0</text><text x="482" y="584">2</text><text x="482" y="614">15</text>
+    <text x="482" y="644">D1</text><text x="482" y="674">D0</text><text x="482" y="704">CLK</text>
+  </g>
+  <!-- pin dots -->
+  <g fill="#475569">
+    <circle cx="345" cy="160" r="5"/><circle cx="345" cy="190" r="5"/><circle cx="345" cy="220" r="5"/><circle cx="345" cy="250" r="5"/>
+    <circle cx="345" cy="280" r="5"/><circle cx="345" cy="310" r="5"/><circle cx="345" cy="340" r="5"/><circle cx="345" cy="370" r="5"/>
+    <circle cx="345" cy="400" r="5"/><circle cx="345" cy="430" r="5"/><circle cx="345" cy="460" r="5"/><circle cx="345" cy="490" r="5"/>
+    <circle cx="345" cy="520" r="5"/><circle cx="345" cy="550" r="5"/><circle cx="345" cy="580" r="5"/><circle cx="345" cy="610" r="5"/>
+    <circle cx="345" cy="640" r="5"/><circle cx="345" cy="670" r="5"/><circle cx="345" cy="700" r="5"/>
+    <circle cx="495" cy="160" r="5"/><circle cx="495" cy="190" r="5"/><circle cx="495" cy="220" r="5"/><circle cx="495" cy="250" r="5"/>
+    <circle cx="495" cy="280" r="5"/><circle cx="495" cy="310" r="5"/><circle cx="495" cy="340" r="5"/><circle cx="495" cy="370" r="5"/>
+    <circle cx="495" cy="400" r="5"/><circle cx="495" cy="430" r="5"/><circle cx="495" cy="460" r="5"/><circle cx="495" cy="490" r="5"/>
+    <circle cx="495" cy="520" r="5"/><circle cx="495" cy="550" r="5"/><circle cx="495" cy="580" r="5"/><circle cx="495" cy="610" r="5"/>
+    <circle cx="495" cy="640" r="5"/><circle cx="495" cy="670" r="5"/><circle cx="495" cy="700" r="5"/>
+  </g>
+
+  <!-- ===== CO2L unit ===== -->
+  <rect x="640" y="140" width="210" height="160" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="745" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d">CO2センサー（CO2L）</text>
+  <g font-size="14" fill="#14532d" font-weight="700">
+    <text x="660" y="184">GND</text><text x="660" y="214">5V</text><text x="660" y="244">SDA</text><text x="660" y="274">SCL</text>
+  </g>
+  <text x="790" y="215" text-anchor="middle" font-size="14" fill="#166534">Grove変換</text>
+  <text x="790" y="231" text-anchor="middle" font-size="14" fill="#166534">ケーブル経由</text>
+
+  <!-- ===== wires: CO2L ===== -->
+  <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <polyline points="495,160 560,160 560,180 640,180" stroke="#111827"/>
+    <polyline points="345,700 300,700 300,80 620,80 620,210 640,210" stroke="#dc2626"/>
+    <polyline points="495,310 575,310 575,240 640,240" stroke="#2563eb"/>
+    <polyline points="495,220 595,220 595,270 640,270" stroke="#16a34a"/>
+  </g>
+  <!-- legend -->
+  <g font-size="14" fill="#334155">
+    <line x1="40" y1="840" x2="80" y2="840" stroke="#111827" stroke-width="4"/><text x="88" y="844">GND（マイナス）</text>
+    <line x1="210" y1="840" x2="250" y2="840" stroke="#dc2626" stroke-width="4"/><text x="258" y="844">5V</text>
+    <line x1="300" y1="840" x2="340" y2="840" stroke="#2563eb" stroke-width="4"/><text x="348" y="844">SDA（データ）</text>
+    <line x1="470" y1="840" x2="510" y2="840" stroke="#16a34a" stroke-width="4"/><text x="518" y="844">SCL（クロック）</text>
+    <text x="40" y="866" fill="#64748b">線の色は、実際のケーブルの色と違うことがあります。</text>
+  </g>
+
+  <!-- ===== table ===== -->
+  <text x="40" y="914" font-size="17" font-weight="700" fill="#0f172a">接続表（4本）</text>
+  <rect x="30" y="926" width="840" height="34" rx="8" fill="#1e293b"/>
+  <g font-size="14" font-weight="700" fill="#ffffff">
+    <text x="46" y="948">つなぐ部品</text><text x="200" y="948">部品側の端子</text><text x="360" y="948">ESP32側のピン</text><text x="580" y="948">ピンの場所</text>
+  </g>
+  <g font-size="14" fill="#334155">
+    <rect x="30" y="960" width="840" height="120" fill="#f0fdf4"/>
+    <text x="46" y="1004" font-weight="700" fill="#15803d">CO2センサー</text>
+    <text x="46" y="1022" font-size="14" fill="#64748b">Grove変換ケーブル</text>
+    <text x="200" y="980">GND（黒線）</text><text x="360" y="980" font-weight="700">GND</text><text x="580" y="980">右列・一番上</text>
+    <text x="200" y="1009">5V（赤線）</text><text x="360" y="1009" font-weight="700">5V</text><text x="580" y="1009">左列・一番下（USB側）</text>
+    <text x="200" y="1038">SDA</text><text x="360" y="1038" font-weight="700">IO21</text><text x="580" y="1038">右列・上から6番目</text>
+    <text x="200" y="1067">SCL</text><text x="360" y="1067" font-weight="700">IO22</text><text x="580" y="1067">右列・上から3番目</text>
+
+  </g>
+  <rect x="30" y="926" width="840" height="154" rx="8" fill="none" stroke="#cbd5e1"/>
+
+  <!-- notes -->
+  <g font-size="14" fill="#475569">
+    <text x="40" y="1112">● ピンは、基板に印字された文字（GND・5V・21・22）を見て確かめてください。</text>
+    <text x="40" y="1134">● SDAとSCLの線の色（黄と白）は、ケーブルによって逆のことがあります。</text>
+    <text x="40" y="1156">　 値が出ないときは、USBを抜いて、この2本を入れ替えてください。</text>
+    <text x="40" y="1178">● 5Vのつなぎ間違いは、故障の原因になります。USBをつなぐ前に、必ず見直してください。</text>
+  </g>
+</svg>

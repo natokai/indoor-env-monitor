@@ -1,0 +1,1829 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "室内環境モニター API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/indoor/latest": {
+      "get": {
+        "tags": [
+          "indoor"
+        ],
+        "summary": "室内の最新値",
+        "operationId": "get_latest_indoor_reading",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IndoorReadingOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Latest Indoor Reading"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/indoor/latest/measured": {
+      "get": {
+        "tags": [
+          "indoor"
+        ],
+        "summary": "端末が測ったままの最新値（補正する前）",
+        "operationId": "get_latest_measured_reading",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IndoorReadingOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Latest Measured Reading"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/indoor": {
+      "get": {
+        "tags": [
+          "indoor"
+        ],
+        "summary": "室内値の推移",
+        "operationId": "list_indoor_readings",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "開始日時（この時刻を含む。タイムゾーン付き）",
+              "title": "From"
+            },
+            "description": "開始日時（この時刻を含む。タイムゾーン付き）"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "終了日時（この時刻を含まない。タイムゾーン付き）",
+              "title": "To"
+            },
+            "description": "終了日時（この時刻を含まない。タイムゾーン付き）"
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Bucket",
+              "description": "粒度（raw / 1h / 1d。1d は from・to を含む日を日単位で返す）",
+              "default": "raw"
+            },
+            "description": "粒度（raw / 1h / 1d。1d は from・to を含む日を日単位で返す）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IndoorReadingOut"
+                  },
+                  "title": "Response List Indoor Readings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/indoor/summary": {
+      "get": {
+        "tags": [
+          "indoor"
+        ],
+        "summary": "期間の平均・最高・最低・快適な範囲を外れた時間",
+        "operationId": "get_indoor_summary",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "開始日時（この時刻を含む。タイムゾーン付き）",
+              "title": "From"
+            },
+            "description": "開始日時（この時刻を含む。タイムゾーン付き）"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "終了日時（この時刻を含まない。タイムゾーン付き）",
+              "title": "To"
+            },
+            "description": "終了日時（この時刻を含まない。タイムゾーン付き）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndoorSummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/indoor/outdoor-difference": {
+      "get": {
+        "tags": [
+          "indoor"
+        ],
+        "summary": "期間の室内と外の差（区切りごとの平均どうし）",
+        "operationId": "get_outdoor_difference",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "開始日時（この時刻を含む。タイムゾーン付き）",
+              "title": "From"
+            },
+            "description": "開始日時（この時刻を含む。タイムゾーン付き）"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "終了日時（この時刻を含まない。タイムゾーン付き）",
+              "title": "To"
+            },
+            "description": "終了日時（この時刻を含まない。タイムゾーン付き）"
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Bucket",
+              "description": "比べる区切り（1h / 1d）。グラフの点と同じ平均どうしで比べる"
+            },
+            "description": "比べる区切り（1h / 1d）。グラフの点と同じ平均どうしで比べる"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutdoorDifferenceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/weather/latest": {
+      "get": {
+        "tags": [
+          "weather"
+        ],
+        "summary": "外の現在の天気と今日の予報",
+        "operationId": "get_latest_weather",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherLatestOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/weather": {
+      "get": {
+        "tags": [
+          "weather"
+        ],
+        "summary": "外気温・湿度の推移",
+        "operationId": "list_weather",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "開始日時（この時刻を含む。タイムゾーン付き）",
+              "title": "From"
+            },
+            "description": "開始日時（この時刻を含む。タイムゾーン付き）"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "終了日時（この時刻を含まない。タイムゾーン付き）",
+              "title": "To"
+            },
+            "description": "終了日時（この時刻を含まない。タイムゾーン付き）"
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Bucket",
+              "description": "粒度（raw / 1h / 1d）",
+              "default": "raw"
+            },
+            "description": "粒度（raw / 1h / 1d）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutdoorReadingOut"
+                  },
+                  "title": "Response List Weather"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conditions": {
+      "get": {
+        "tags": [
+          "conditions"
+        ],
+        "summary": "体調記録の一覧",
+        "operationId": "list_conditions",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "開始日（この日を含む）",
+              "title": "From"
+            },
+            "description": "開始日（この日を含む）"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "終了日（この日を含む）",
+              "title": "To"
+            },
+            "description": "終了日（この日を含む）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DailyConditionOut"
+                  },
+                  "title": "Response List Conditions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/conditions/{date}": {
+      "put": {
+        "tags": [
+          "conditions"
+        ],
+        "summary": "体調記録の登録・更新",
+        "operationId": "put_condition",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyConditionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyConditionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/device/pairing": {
+      "post": {
+        "tags": [
+          "device"
+        ],
+        "summary": "端末に鍵を設定する",
+        "description": "設定できたら、すぐに最初の取り込みを始める。すでに同じ鍵が入っていても成功にする。",
+        "operationId": "pair_device",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePairingOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePairingErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePairingErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/device/imports": {
+      "get": {
+        "tags": [
+          "device"
+        ],
+        "summary": "取り込みの履歴",
+        "description": "新しい順に返す。続きは、最後に受け取った行の ts を before に指定して読む。",
+        "operationId": "list_device_imports",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "返す件数（新しい順）",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "返す件数（新しい順）"
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "この時刻より前だけを返す（この時刻を含まない。タイムゾーン付き）",
+              "title": "Before"
+            },
+            "description": "この時刻より前だけを返す（この時刻を含まない。タイムゾーン付き）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceImportLogOut"
+                  },
+                  "title": "Response List Device Imports"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "画面の表示に使う設定",
+        "operationId": "get_display_settings",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisplaySettingsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/weather": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "天気の地域と取得元の変更",
+        "operationId": "put_weather_place",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeatherPlaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherPlaceOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherPlaceErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherPlaceErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/indoor-correction": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "測定値の補正の変更",
+        "operationId": "put_indoor_correction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndoorCorrectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndoorCorrectionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/comfort-ranges": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "基準値の変更",
+        "operationId": "put_comfort_ranges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComfortRangesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComfortRangesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/import-interval": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "端末から自動で取り込む間隔の変更",
+        "operationId": "put_import_interval",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportInterval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportInterval"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Bucket": {
+        "type": "string",
+        "enum": [
+          "raw",
+          "1h",
+          "1d"
+        ],
+        "title": "Bucket",
+        "description": "推移の粒度（FR-0051。室内の値と外の天気）。"
+      },
+      "ComfortRangesIn": {
+        "properties": {
+          "co2_max_ppm": {
+            "type": "integer",
+            "maximum": 40000.0,
+            "minimum": 0.0,
+            "title": "Co2 Max Ppm",
+            "description": "CO2の上限[ppm]"
+          },
+          "temperature_min_c": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": -10.0,
+            "title": "Temperature Min C",
+            "description": "温度の下限[℃]（小数1桁）"
+          },
+          "temperature_max_c": {
+            "type": "number",
+            "maximum": 60.0,
+            "minimum": -10.0,
+            "title": "Temperature Max C",
+            "description": "温度の上限[℃]（小数1桁）"
+          },
+          "humidity_min_pct": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Humidity Min Pct",
+            "description": "相対湿度の下限[%]"
+          },
+          "humidity_max_pct": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Humidity Max Pct",
+            "description": "相対湿度の上限[%]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "co2_max_ppm",
+          "temperature_min_c",
+          "temperature_max_c",
+          "humidity_min_pct",
+          "humidity_max_pct"
+        ],
+        "title": "ComfortRangesIn",
+        "description": "快適とみなす範囲。ちょうど上限・下限の値は、範囲の中とする。"
+      },
+      "ComfortRangesOut": {
+        "properties": {
+          "co2_max_ppm": {
+            "type": "integer",
+            "title": "Co2 Max Ppm",
+            "description": "CO2の上限[ppm]"
+          },
+          "temperature_min_c": {
+            "type": "number",
+            "title": "Temperature Min C",
+            "description": "温度の下限[℃]"
+          },
+          "temperature_max_c": {
+            "type": "number",
+            "title": "Temperature Max C",
+            "description": "温度の上限[℃]"
+          },
+          "humidity_min_pct": {
+            "type": "integer",
+            "title": "Humidity Min Pct",
+            "description": "相対湿度の下限[%]"
+          },
+          "humidity_max_pct": {
+            "type": "integer",
+            "title": "Humidity Max Pct",
+            "description": "相対湿度の上限[%]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "co2_max_ppm",
+          "temperature_min_c",
+          "temperature_max_c",
+          "humidity_min_pct",
+          "humidity_max_pct"
+        ],
+        "title": "ComfortRangesOut"
+      },
+      "ConditionLevel": {
+        "type": "string",
+        "enum": [
+          "good",
+          "normal",
+          "bad"
+        ],
+        "title": "ConditionLevel",
+        "description": "体調（良い／普通／悪い）。"
+      },
+      "DailyConditionIn": {
+        "properties": {
+          "condition": {
+            "$ref": "#/components/schemas/ConditionLevel",
+            "description": "体調"
+          },
+          "body_temp_c": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 42.0,
+                "minimum": 34.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Temp C",
+            "description": "体温[℃]"
+          },
+          "sleep_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 24.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Hours",
+            "description": "睡眠時間[時間]"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo",
+            "description": "メモ"
+          }
+        },
+        "type": "object",
+        "required": [
+          "condition"
+        ],
+        "title": "DailyConditionIn"
+      },
+      "DailyConditionOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ConditionLevel"
+          },
+          "body_temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Temp C"
+          },
+          "sleep_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Hours"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memo"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "condition",
+          "body_temp_c",
+          "sleep_hours",
+          "memo",
+          "updated_at"
+        ],
+        "title": "DailyConditionOut"
+      },
+      "DeviceImportLogOut": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts",
+            "description": "取り込みを終えた時刻（つながらなかった回は、あきらめた時刻）"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ImportOutcome",
+            "description": "ok：取り込めた / failed：端末につながらなかった"
+          },
+          "records_lost": {
+            "type": "boolean",
+            "title": "Records Lost",
+            "description": "取り込む前に端末の容量を超え、古い記録が上書きされていたら true"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "result",
+          "records_lost"
+        ],
+        "title": "DeviceImportLogOut"
+      },
+      "DevicePairingErrorCode": {
+        "type": "string",
+        "enum": [
+          "unreachable",
+          "key_mismatch",
+          "window_closed"
+        ],
+        "title": "DevicePairingErrorCode",
+        "description": "端末に鍵を設定できなかった理由（DSN-0018）。画面が、この値ごとの案内を出す。"
+      },
+      "DevicePairingErrorOut": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/DevicePairingErrorCode",
+            "description": "鍵を設定できなかった理由"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "DevicePairingErrorOut"
+      },
+      "DevicePairingOut": {
+        "properties": {
+          "device_paired": {
+            "type": "boolean",
+            "title": "Device Paired",
+            "description": "端末に鍵を設定し、つながることを確かめた"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_paired"
+        ],
+        "title": "DevicePairingOut"
+      },
+      "DifferenceSummaryOut": {
+        "properties": {
+          "average": {
+            "type": "number",
+            "title": "Average",
+            "description": "期間の平均の差（区切りごとの「室内 − 外」の平均）"
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/ValueAtOut",
+            "description": "差が最も大きい区切り（ts は区切りの開始時刻。同じ差なら最初の区切り）"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/ValueAtOut",
+            "description": "差が最も小さい区切り（ts は区切りの開始時刻。同じ差なら最初の区切り）"
+          },
+          "buckets": {
+            "type": "integer",
+            "title": "Buckets",
+            "description": "室内と外の両方に値があった区切りの数"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes",
+            "description": "その区切りのうち、期間に入っている時間[分]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "average",
+          "maximum",
+          "minimum",
+          "buckets",
+          "minutes"
+        ],
+        "title": "DifferenceSummaryOut"
+      },
+      "DisplaySettingsOut": {
+        "properties": {
+          "comfort_ranges": {
+            "$ref": "#/components/schemas/ComfortRangesOut",
+            "description": "快適とみなす範囲（設定していなければ、既定の値）"
+          },
+          "condition_auto_fill_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition Auto Fill Since",
+            "description": "体調の自動の記録（FR-0041・FR-0042）を始めた日。自動では記録しないときは null"
+          },
+          "device_paired": {
+            "type": "boolean",
+            "title": "Device Paired",
+            "description": "端末につなぐ鍵があるか（false なら、画面の「端末の準備」がまだ）"
+          },
+          "import_interval_min": {
+            "type": "integer",
+            "title": "Import Interval Min",
+            "description": "端末から自動で取り込む間隔[分]（設定していなければ、既定の値）"
+          },
+          "indoor_correction": {
+            "$ref": "#/components/schemas/IndoorCorrectionOut",
+            "description": "端末の測定値に足す補正（設定していなければ、すべて 0）"
+          },
+          "weather_place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeatherPlaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "天気の地域と取得元（まだ設定していなければ null）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comfort_ranges",
+          "condition_auto_fill_since",
+          "device_paired",
+          "import_interval_min",
+          "indoor_correction",
+          "weather_place"
+        ],
+        "title": "DisplaySettingsOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImportInterval": {
+        "properties": {
+          "interval_min": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Interval Min",
+            "description": "端末から自動で取り込む間隔[分]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interval_min"
+        ],
+        "title": "ImportInterval"
+      },
+      "ImportOutcome": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "failed"
+        ],
+        "title": "ImportOutcome",
+        "description": "取り込みの結果（device_imports.result）。"
+      },
+      "IndoorCorrectionIn": {
+        "properties": {
+          "co2_ppm": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Co2 Ppm",
+            "description": "CO2の補正[ppm]"
+          },
+          "temperature_c": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": -10.0,
+            "title": "Temperature C",
+            "description": "温度の補正[℃]（小数1桁）"
+          },
+          "humidity_pct": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": -30.0,
+            "title": "Humidity Pct",
+            "description": "相対湿度の補正[%]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "co2_ppm",
+          "temperature_c",
+          "humidity_pct"
+        ],
+        "title": "IndoorCorrectionIn",
+        "description": "端末の測定値に足す値。"
+      },
+      "IndoorCorrectionOut": {
+        "properties": {
+          "co2_ppm": {
+            "type": "integer",
+            "title": "Co2 Ppm",
+            "description": "CO2の補正[ppm]"
+          },
+          "temperature_c": {
+            "type": "number",
+            "title": "Temperature C",
+            "description": "温度の補正[℃]"
+          },
+          "humidity_pct": {
+            "type": "integer",
+            "title": "Humidity Pct",
+            "description": "相対湿度の補正[%]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "co2_ppm",
+          "temperature_c",
+          "humidity_pct"
+        ],
+        "title": "IndoorCorrectionOut"
+      },
+      "IndoorReadingOut": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts",
+            "description": "測定時刻（bucket が 1h/1d のときは区切りの開始時刻）"
+          },
+          "co2_ppm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co2 Ppm",
+            "description": "CO2濃度[ppm]"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C",
+            "description": "温度[℃]"
+          },
+          "humidity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Pct",
+            "description": "相対湿度[%]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "co2_ppm",
+          "temperature_c",
+          "humidity_pct"
+        ],
+        "title": "IndoorReadingOut"
+      },
+      "IndoorSummaryOut": {
+        "properties": {
+          "co2_ppm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CO2（記録がなければ null）"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "温度（記録がなければ null）"
+          },
+          "humidity_pct": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "湿度（記録がなければ null）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "co2_ppm",
+          "temperature_c",
+          "humidity_pct"
+        ],
+        "title": "IndoorSummaryOut"
+      },
+      "MetricSummaryOut": {
+        "properties": {
+          "average": {
+            "type": "number",
+            "title": "Average",
+            "description": "期間の平均（記録ごとの値の平均）"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/ValueAtOut",
+            "description": "最低"
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/ValueAtOut",
+            "description": "最高"
+          },
+          "out_of_range_minutes": {
+            "type": "integer",
+            "title": "Out Of Range Minutes",
+            "description": "快適な範囲（基準値の設定。FR-0065）を外れた時間[分]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "average",
+          "minimum",
+          "maximum",
+          "out_of_range_minutes"
+        ],
+        "title": "MetricSummaryOut"
+      },
+      "OutdoorDifferenceOut": {
+        "properties": {
+          "temperature_c": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DifferenceSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "温度の差[℃]（比べられる区切りがなければ null）"
+          },
+          "humidity_pct": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DifferenceSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "相対湿度の差[%]（比べられる区切りがなければ null）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "temperature_c",
+          "humidity_pct"
+        ],
+        "title": "OutdoorDifferenceOut"
+      },
+      "OutdoorReadingOut": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts",
+            "description": "観測時刻（bucket が 1h/1d のときは区切りの開始時刻）"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C",
+            "description": "外気温[℃]"
+          },
+          "humidity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Pct",
+            "description": "外の相対湿度[%]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "temperature_c",
+          "humidity_pct"
+        ],
+        "title": "OutdoorReadingOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValueAtOut": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "値"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts",
+            "description": "その値を記録した時刻（同じ値が何度もあれば最初の時刻）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "ts"
+        ],
+        "title": "ValueAtOut"
+      },
+      "WeatherCurrentOut": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts",
+            "description": "観測時刻"
+          },
+          "source": {
+            "$ref": "#/components/schemas/WeatherSource",
+            "description": "取得元（weather_code の種類を決める）"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C",
+            "description": "外気温[℃]"
+          },
+          "humidity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Pct",
+            "description": "外の相対湿度[%]"
+          },
+          "weather_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Code",
+            "description": "天気コード（source が jma なら気象庁の天気予報のコード、open_meteo なら WMO 天気コード）"
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At",
+            "description": "取得した時刻"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "source",
+          "temperature_c",
+          "humidity_pct",
+          "weather_code",
+          "fetched_at"
+        ],
+        "title": "WeatherCurrentOut"
+      },
+      "WeatherDailyOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "対象日"
+          },
+          "source": {
+            "$ref": "#/components/schemas/WeatherSource",
+            "description": "取得元（weather_code の種類を決める）"
+          },
+          "temp_max_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Max C",
+            "description": "最高気温[℃]"
+          },
+          "temp_min_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temp Min C",
+            "description": "最低気温[℃]"
+          },
+          "weather_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Code",
+            "description": "天気コード（source が jma なら気象庁の天気予報のコード、open_meteo なら WMO 天気コード）"
+          },
+          "precip_prob_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precip Prob Max",
+            "description": "最大降水確率[%]（source が jma なら、その日のうち予報に残っている時間帯の最大）"
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At",
+            "description": "取得した時刻"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "source",
+          "temp_max_c",
+          "temp_min_c",
+          "weather_code",
+          "precip_prob_max",
+          "fetched_at"
+        ],
+        "title": "WeatherDailyOut"
+      },
+      "WeatherLatestOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeatherCurrentOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "最新の現在の天気"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeatherDailyOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "今日の予報"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "today"
+        ],
+        "title": "WeatherLatestOut"
+      },
+      "WeatherPlaceErrorCode": {
+        "type": "string",
+        "enum": [
+          "link_required",
+          "unsupported_link",
+          "no_coordinates",
+          "outside_japan",
+          "unavailable"
+        ],
+        "title": "WeatherPlaceErrorCode",
+        "description": "天気の地域を変えられなかった理由。画面が、この値ごとの案内を出す。"
+      },
+      "WeatherPlaceErrorOut": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/WeatherPlaceErrorCode",
+            "description": "地域を変えられなかった理由"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "WeatherPlaceErrorOut"
+      },
+      "WeatherPlaceIn": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/WeatherSource",
+            "description": "天気の取得元"
+          },
+          "map_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map Url",
+            "description": "地域を示す Google マップのリンク（省くと、取得元だけを変える）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "WeatherPlaceIn"
+      },
+      "WeatherPlaceOut": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/WeatherSource",
+            "description": "天気の取得元"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "場所の名前（例：東京都千代田区。分からなければ null）"
+          },
+          "map_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map Url",
+            "description": "貼ったリンク（リンクを残さない版で設定した地域なら null）"
+          },
+          "area_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Name",
+            "description": "予報の区域の名前（open_meteo なら null）"
+          },
+          "station_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Name",
+            "description": "観測の地点の名前（open_meteo なら null）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "name",
+          "map_url",
+          "area_name",
+          "station_name"
+        ],
+        "title": "WeatherPlaceOut"
+      },
+      "WeatherSource": {
+        "type": "string",
+        "enum": [
+          "jma",
+          "open_meteo"
+        ],
+        "title": "WeatherSource",
+        "description": "天気の取得元（DSN-0070）。値は API と、DB の source 列に使う。\n\n天気コード（weather_code）の種類は取得元で決まる。\njma：気象庁の天気予報のコード（100＝晴 など）、open_meteo：WMO 天気コード。"
+      }
+    }
+  }
+}
